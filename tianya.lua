@@ -76,8 +76,11 @@ local function extract_outlinks(text)
 end
 
 find_item = function(url)
-  if item_map[url] then
-    local mapped = item_map[url]
+  local mapped = item_map[url]
+  if not mapped and string.sub(url, 1, 12) == "item-name://" then
+    mapped = string.sub(url, 13)
+  end
+  if mapped then
     local t, v = string.match(mapped, "^([^:]+):(.+)$")
     if t and v then
       return { ["type"] = t, ["value"] = v, ["raw"] = mapped }
@@ -96,6 +99,9 @@ end
 
 set_item = function(url)
   if ids[url] then
+    return nil
+  end
+  if item_name and not item_map[url] and string.sub(url, 1, 12) ~= "item-name://" then
     return nil
   end
   local found = find_item(url)
@@ -222,7 +228,8 @@ wget.callbacks.write_to_warc = function(url, http_stat)
   logged_response = true
 
   if not item_name then
-    error("No item name found.")
+    abort_item()
+    return false
   end
   if abortgrab then
     return false
@@ -258,6 +265,13 @@ end
 
 wget.callbacks.httploop_result = function(url, err, http_stat)
   status_code = http_stat["statcode"]
+  if killgrab then
+    return wget.actions.ABORT
+  end
+  if string.sub(url["url"], 1, 12) == "item-name://" then
+    set_item(url["url"])
+    return wget.actions.EXIT
+  end
   set_item(url["url"])
 
   if not logged_response then
@@ -268,9 +282,6 @@ wget.callbacks.httploop_result = function(url, err, http_stat)
   end
   logged_response = false
 
-  if killgrab then
-    return wget.actions.ABORT
-  end
   if abortgrab then
     abort_item()
     return wget.actions.EXIT
