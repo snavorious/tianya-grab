@@ -97,7 +97,7 @@ TRACKER_HOST = "legacy-api.arpa.li"
 MULTI_ITEM_SIZE = 20
 LUA_SCRIPT = 'tianya.lua'
 USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64; rv:124.0) Gecko/20100101 Firefox/124.0'
-USE_IMPERSONATE = True
+USE_IMPERSONATE = False
 WAIT_SECONDS = 1
 EXTRA_WGET_ARGS = ['--header', 'Accept: application/json', '--header', 'Referer: https://www.tianya.net/']
 
