@@ -94,11 +94,11 @@ find_item = function(url)
       return { ["type"] = t, ["value"] = v, ["raw"] = mapped }
     end
   end
-  local post_id = string.match(url, "^https?://www%.tianya%.net/api/bbs_post%?postId=([0-9]+)")
+  local post_id = string.match(url, "^https?://[%w%-%.]*tianya%.net/api/bbs_post%?postId=([0-9]+)")
   if post_id then
     return { ["type"] = "thread", ["value"] = post_id, ["raw"] = "thread:" .. post_id }
   end
-  local board_id = string.match(url, "^https?://www%.tianya%.net/api/bbs_list%?boardId=([0-9]+)")
+  local board_id = string.match(url, "^https?://[%w%-%.]*tianya%.net/api/bbs_list%?boardId=([0-9]+)")
   if board_id then
     return { ["type"] = "board", ["value"] = board_id, ["raw"] = "board:" .. board_id }
   end
@@ -182,8 +182,8 @@ wget.callbacks.get_urls = function(file, url, is_css, iri)
     return urls
   end
 
-  local post_id = string.match(url, "^https?://www%.tianya%.net/api/bbs_post%?[^#]*postId=([A-Za-z0-9_%-]+)")
-  local board_id = string.match(url, "^https?://www%.tianya%.net/api/bbs_list%?[^#]*boardId=([A-Za-z0-9_%-]+)")
+  local post_id = string.match(url, "^https?://[%w%-%.]*tianya%.net/api/bbs_post%?[^#]*postId=([A-Za-z0-9_%-]+)")
+  local board_id = string.match(url, "^https?://[%w%-%.]*tianya%.net/api/bbs_list%?[^#]*boardId=([A-Za-z0-9_%-]+)")
 
   if post_id then
     if type(data["post"]) == "table" and type(data["post"]["content"]) == "string" then
